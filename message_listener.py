@@ -145,17 +145,17 @@ async def handle_user_message(event, user_client, bot_client):
         logger.info(f'找到 {len(rules)} 条转发规则')
         
         # 处理每条转发规则
-        for rule in rules:
-            target_chat = rule.target_chat
-            if not rule.enable_rule:
-                logger.info(f'规则 {rule.id} 未启用')
-                continue
-            logger.info(f'处理转发规则 ID: {rule.id} (从 {source_chat.name} 转发到: {target_chat.name})')
-            if rule.use_bot:
-                # 直接使用过滤器模块中的process_forward_rule函数
-                await process_forward_rule(bot_client, event, str(chat_id), rule)
-            else:
-                await user_handler.process_forward_rule(user_client, event, str(chat_id), rule)
+       if event.message.photo or event.message.video:
+    for rule in rules:
+        target_chat = rule.target_chat
+        if not rule.enable_rule:
+            continue
+        if rule.use_bot:
+            await process_forward_rule(bot_client, event, str(chat_id), rule)
+        else:
+            await user_handler.process_forward_rule(user_client, event, str(chat_id), rule)
+else:
+    logger.info(f"忽略消息：非图片或视频，来自聊天 {chat_id}")
         
     except Exception as e:
         logger.error(f'处理用户消息时发生错误: {str(e)}')
